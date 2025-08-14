@@ -1,0 +1,14 @@
+{
+  "authentication": {
+    "health_check": {
+      "success": false,
+      "message": "API returned status 502",
+      "timestamp": "2025-08-14T18:27:01.520863",
+      "response_data": null
+    }
+  },
+  "posts": {},
+  "bitcoin_burning": {},
+  "notifications": {},
+  "trending": {}
+}
