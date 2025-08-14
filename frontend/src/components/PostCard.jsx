@@ -8,24 +8,25 @@ import { Heart, MessageCircle, Repeat2, Zap, MoreHorizontal, Share } from 'lucid
 const PostCard = ({ post, onLike, onRepost, onReply, onZap }) => {
   const [isLiked, setIsLiked] = useState(false);
   const [isReposted, setIsReposted] = useState(false);
-  const [likeCount, setLikeCount] = useState(post.likes);
-  const [repostCount, setRepostCount] = useState(post.reposts);
+  const [likeCount, setLikeCount] = useState(post.likes_count);
+  const [repostCount, setRepostCount] = useState(post.reposts_count);
 
-  const handleLike = () => {
+  const handleLike = async () => {
+    await onLike(post.id);
     setIsLiked(!isLiked);
-    setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
-    onLike && onLike(post.id);
+    // Note: The actual count will be updated by parent component
   };
 
-  const handleRepost = () => {
+  const handleRepost = async () => {
+    await onRepost(post.id);
     setIsReposted(!isReposted);
-    setRepostCount(prev => isReposted ? prev - 1 : prev + 1);
-    onRepost && onRepost(post.id);
+    // Note: The actual count will be updated by parent component
   };
 
   const formatTime = (timestamp) => {
     const now = new Date();
-    const diff = now - timestamp;
+    const postTime = new Date(timestamp);
+    const diff = now - postTime;
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const minutes = Math.floor(diff / (1000 * 60));
     
@@ -95,7 +96,7 @@ const PostCard = ({ post, onLike, onRepost, onReply, onZap }) => {
             }`}
           >
             <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
-            <span className="text-sm">{likeCount}</span>
+            <span className="text-sm">{post.likes_count}</span>
           </Button>
           
           <Button
@@ -105,7 +106,7 @@ const PostCard = ({ post, onLike, onRepost, onReply, onZap }) => {
             className="flex items-center gap-2 text-gray-500 hover:bg-blue-50 hover:text-blue-500"
           >
             <MessageCircle className="w-4 h-4" />
-            <span className="text-sm">{post.replies}</span>
+            <span className="text-sm">{post.replies_count}</span>
           </Button>
           
           <Button
@@ -117,7 +118,7 @@ const PostCard = ({ post, onLike, onRepost, onReply, onZap }) => {
             }`}
           >
             <Repeat2 className="w-4 h-4" />
-            <span className="text-sm">{repostCount}</span>
+            <span className="text-sm">{post.reposts_count}</span>
           </Button>
           
           <Button
@@ -127,7 +128,7 @@ const PostCard = ({ post, onLike, onRepost, onReply, onZap }) => {
             className="flex items-center gap-2 text-gray-500 hover:bg-yellow-50 hover:text-yellow-600"
           >
             <Zap className="w-4 h-4" />
-            <span className="text-sm">{post.zapAmount}</span>
+            <span className="text-sm">{post.zap_amount}</span>
           </Button>
           
           <Button
