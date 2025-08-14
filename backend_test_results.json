@@ -3,57 +3,57 @@
     "health_check": {
       "success": true,
       "message": "API is accessible",
-      "timestamp": "2025-08-14T18:28:22.300102",
+      "timestamp": "2025-08-14T18:30:52.445817",
       "response_data": null
     },
     "user_registration": {
       "success": true,
-      "message": "User registered successfully with ID: aacc7096-9581-422c-ae73-9caa239f4528",
-      "timestamp": "2025-08-14T18:28:22.589991",
+      "message": "User registered successfully with ID: 8c643d02-2850-47af-bce2-3080bf88f8da",
+      "timestamp": "2025-08-14T18:30:52.728387",
       "response_data": null
     },
     "user_login": {
       "success": true,
       "message": "User login successful",
-      "timestamp": "2025-08-14T18:28:22.848348",
+      "timestamp": "2025-08-14T18:30:52.981896",
       "response_data": null
     },
     "get_current_user": {
       "success": true,
-      "message": "User profile retrieved: testuser_1755196102",
-      "timestamp": "2025-08-14T18:28:22.875832",
+      "message": "User profile retrieved: testuser_1755196252",
+      "timestamp": "2025-08-14T18:30:53.045191",
       "response_data": null
     }
   },
   "posts": {
     "create_post": {
       "success": true,
-      "message": "Post created successfully with ID: 2d300601-a06f-49aa-801d-cb8b946ee36a",
-      "timestamp": "2025-08-14T18:28:22.904737",
+      "message": "Post created successfully with ID: 51c2864a-4511-4431-a3bc-79d01e3437fa",
+      "timestamp": "2025-08-14T18:30:53.071290",
       "response_data": null
     },
     "get_posts": {
       "success": true,
-      "message": "Retrieved 1 posts from feed",
-      "timestamp": "2025-08-14T18:28:22.931414",
+      "message": "Retrieved 2 posts from feed",
+      "timestamp": "2025-08-14T18:30:53.099382",
       "response_data": null
     },
     "like_post": {
       "success": true,
       "message": "Post liked successfully. Likes count: 1",
-      "timestamp": "2025-08-14T18:28:22.954357",
+      "timestamp": "2025-08-14T18:30:53.122683",
       "response_data": null
     },
     "repost": {
       "success": true,
       "message": "Post reposted successfully. Reposts count: 1",
-      "timestamp": "2025-08-14T18:28:22.974735",
+      "timestamp": "2025-08-14T18:30:53.152292",
       "response_data": null
     },
     "zap_post": {
       "success": true,
       "message": "Post zapped successfully. Total zap amount: 1000 sats",
-      "timestamp": "2025-08-14T18:28:22.997027",
+      "timestamp": "2025-08-14T18:30:53.170774",
       "response_data": null
     }
   },
@@ -61,13 +61,13 @@
     "record_burn": {
       "success": true,
       "message": "Burn recorded successfully. Total burned: 0.001 BTC",
-      "timestamp": "2025-08-14T18:28:23.021142",
+      "timestamp": "2025-08-14T18:30:53.195549",
       "response_data": null
     },
     "leaderboard": {
-      "success": false,
-      "message": "Get leaderboard failed: {\"detail\":\"User not found\"}",
-      "timestamp": "2025-08-14T18:28:23.039919",
+      "success": true,
+      "message": "Retrieved leaderboard with 2 users",
+      "timestamp": "2025-08-14T18:30:53.212777",
       "response_data": null
     }
   },
@@ -75,7 +75,7 @@
     "get_notifications": {
       "success": true,
       "message": "Retrieved 0 notifications",
-      "timestamp": "2025-08-14T18:28:23.064114",
+      "timestamp": "2025-08-14T18:30:53.274693",
       "response_data": null
     }
   },
@@ -83,7 +83,7 @@
     "get_trending_topics": {
       "success": true,
       "message": "Retrieved 3 trending topics",
-      "timestamp": "2025-08-14T18:28:23.086785",
+      "timestamp": "2025-08-14T18:30:53.296352",
       "response_data": null
     }
   }
