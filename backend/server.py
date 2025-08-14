@@ -289,30 +289,23 @@ async def zap_post(post_id: str, zap_data: ZapRequest, current_user_id: str = De
     return {"zap_amount": total_zap_amount}
 
 # User Routes
-@api_router.get("/users/{username}", response_model=UserResponse)
-async def get_user_profile(username: str):
-    user = await get_user_by_username(username)
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+@api_router.get("/users/leaderboard", response_model=List[dict])
+async def get_burn_leaderboard(limit: int = 10):
+    cursor = users_collection.find({"btc_burned": {"$gt": 0}}).sort("btc_burned", -1).limit(limit)
+    users = await cursor.to_list(length=limit)
     
-    posts_count = await posts_collection.count_documents({"author_id": user["id"]})
+    leaderboard = []
+    for user in users:
+        leaderboard.append({
+            "id": user["id"],
+            "username": user["username"],
+            "displayName": user["display_name"],
+            "avatar": user.get("avatar"),
+            "btcBurned": user["btc_burned"],
+            "verified": user.get("verified", False)
+        })
     
-    return UserResponse(
-        id=user["id"],
-        username=user["username"],
-        display_name=user["display_name"],
-        email=user["email"],
-        npub=user["npub"],
-        avatar=user.get("avatar"),
-        bio=user.get("bio", ""),
-        btc_burned=user.get("btc_burned", 0.0),
-        burn_transactions=user.get("burn_transactions", []),
-        verified=user.get("verified", False),
-        followers_count=len(user.get("followers", [])),
-        following_count=len(user.get("following", [])),
-        posts_count=posts_count,
-        created_at=user["created_at"]
-    )
+    return leaderboard
 
 @api_router.post("/users/burn")
 async def record_burn(burn_data: BurnRequest, current_user_id: str = Depends(get_current_user_id)):
@@ -341,23 +334,30 @@ async def record_burn(burn_data: BurnRequest, current_user_id: str = Depends(get
     
     return {"success": True, "total_burned": new_total}
 
-@api_router.get("/users/leaderboard", response_model=List[dict])
-async def get_burn_leaderboard(limit: int = 10):
-    cursor = users_collection.find({"btc_burned": {"$gt": 0}}).sort("btc_burned", -1).limit(limit)
-    users = await cursor.to_list(length=limit)
+@api_router.get("/users/{username}", response_model=UserResponse)
+async def get_user_profile(username: str):
+    user = await get_user_by_username(username)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
     
-    leaderboard = []
-    for user in users:
-        leaderboard.append({
-            "id": user["id"],
-            "username": user["username"],
-            "displayName": user["display_name"],
-            "avatar": user.get("avatar"),
-            "btcBurned": user["btc_burned"],
-            "verified": user.get("verified", False)
-        })
+    posts_count = await posts_collection.count_documents({"author_id": user["id"]})
     
-    return leaderboard
+    return UserResponse(
+        id=user["id"],
+        username=user["username"],
+        display_name=user["display_name"],
+        email=user["email"],
+        npub=user["npub"],
+        avatar=user.get("avatar"),
+        bio=user.get("bio", ""),
+        btc_burned=user.get("btc_burned", 0.0),
+        burn_transactions=user.get("burn_transactions", []),
+        verified=user.get("verified", False),
+        followers_count=len(user.get("followers", [])),
+        following_count=len(user.get("following", [])),
+        posts_count=posts_count,
+        created_at=user["created_at"]
+    )
 
 # Notification Routes
 @api_router.get("/notifications", response_model=List[NotificationResponse])
