@@ -1,14 +1,90 @@
 {
   "authentication": {
     "health_check": {
-      "success": false,
-      "message": "API returned status 502",
-      "timestamp": "2025-08-14T18:27:01.520863",
+      "success": true,
+      "message": "API is accessible",
+      "timestamp": "2025-08-14T18:28:22.300102",
+      "response_data": null
+    },
+    "user_registration": {
+      "success": true,
+      "message": "User registered successfully with ID: aacc7096-9581-422c-ae73-9caa239f4528",
+      "timestamp": "2025-08-14T18:28:22.589991",
+      "response_data": null
+    },
+    "user_login": {
+      "success": true,
+      "message": "User login successful",
+      "timestamp": "2025-08-14T18:28:22.848348",
+      "response_data": null
+    },
+    "get_current_user": {
+      "success": true,
+      "message": "User profile retrieved: testuser_1755196102",
+      "timestamp": "2025-08-14T18:28:22.875832",
       "response_data": null
     }
   },
-  "posts": {},
-  "bitcoin_burning": {},
-  "notifications": {},
-  "trending": {}
+  "posts": {
+    "create_post": {
+      "success": true,
+      "message": "Post created successfully with ID: 2d300601-a06f-49aa-801d-cb8b946ee36a",
+      "timestamp": "2025-08-14T18:28:22.904737",
+      "response_data": null
+    },
+    "get_posts": {
+      "success": true,
+      "message": "Retrieved 1 posts from feed",
+      "timestamp": "2025-08-14T18:28:22.931414",
+      "response_data": null
+    },
+    "like_post": {
+      "success": true,
+      "message": "Post liked successfully. Likes count: 1",
+      "timestamp": "2025-08-14T18:28:22.954357",
+      "response_data": null
+    },
+    "repost": {
+      "success": true,
+      "message": "Post reposted successfully. Reposts count: 1",
+      "timestamp": "2025-08-14T18:28:22.974735",
+      "response_data": null
+    },
+    "zap_post": {
+      "success": true,
+      "message": "Post zapped successfully. Total zap amount: 1000 sats",
+      "timestamp": "2025-08-14T18:28:22.997027",
+      "response_data": null
+    }
+  },
+  "bitcoin_burning": {
+    "record_burn": {
+      "success": true,
+      "message": "Burn recorded successfully. Total burned: 0.001 BTC",
+      "timestamp": "2025-08-14T18:28:23.021142",
+      "response_data": null
+    },
+    "leaderboard": {
+      "success": false,
+      "message": "Get leaderboard failed: {\"detail\":\"User not found\"}",
+      "timestamp": "2025-08-14T18:28:23.039919",
+      "response_data": null
+    }
+  },
+  "notifications": {
+    "get_notifications": {
+      "success": true,
+      "message": "Retrieved 0 notifications",
+      "timestamp": "2025-08-14T18:28:23.064114",
+      "response_data": null
+    }
+  },
+  "trending": {
+    "get_trending_topics": {
+      "success": true,
+      "message": "Retrieved 3 trending topics",
+      "timestamp": "2025-08-14T18:28:23.086785",
+      "response_data": null
+    }
+  }
 }
