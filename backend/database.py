@@ -26,11 +26,11 @@ async def init_db():
     await users_collection.create_index("npub", unique=True)
     
     await posts_collection.create_index("author_id")
-    await posts_collection.create_index("created_at", direction=-1)
+    await posts_collection.create_index([("created_at", -1)])
     await posts_collection.create_index("hashtags")
     
     await notifications_collection.create_index("user_id")
-    await notifications_collection.create_index("created_at", direction=-1)
+    await notifications_collection.create_index([("created_at", -1)])
 
 async def close_db():
     """Close database connection"""
