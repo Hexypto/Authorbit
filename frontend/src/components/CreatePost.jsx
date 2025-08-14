@@ -3,10 +3,11 @@ import { Card, CardContent, CardHeader } from './ui/card';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { ImageIcon, Smile, MapPin, Calendar, Zap } from 'lucide-react';
-import { mockUser } from '../data/mockData';
+import { ImageIcon, Smile, MapPin, Calendar } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 const CreatePost = ({ onPost }) => {
+  const { user } = useAuth();
   const [content, setContent] = useState('');
   const [isPosting, setIsPosting] = useState(false);
 
@@ -15,41 +16,33 @@ const CreatePost = ({ onPost }) => {
     
     setIsPosting(true);
     
-    // Simulate posting delay
-    setTimeout(() => {
-      const newPost = {
-        id: Date.now().toString(),
-        author: mockUser,
-        content: content,
-        timestamp: new Date(),
-        likes: 0,
-        reposts: 0,
-        replies: 0,
-        zapAmount: 0,
-        images: []
-      };
-      
-      onPost && onPost(newPost);
+    try {
+      await onPost(content.trim());
       setContent('');
+    } catch (error) {
+      console.error('Failed to create post:', error);
+    } finally {
       setIsPosting(false);
-    }, 1000);
+    }
   };
 
   const isDisabled = !content.trim() || isPosting;
+
+  if (!user) return null;
 
   return (
     <Card className="border-l-4 border-l-orange-500 bg-white/80 backdrop-blur-sm">
       <CardHeader className="pb-3">
         <div className="flex items-center gap-3">
           <Avatar className="w-12 h-12 ring-2 ring-orange-200">
-            <AvatarImage src={mockUser.avatar} alt={mockUser.displayName} />
+            <AvatarImage src={user.avatar} alt={user.display_name} />
             <AvatarFallback className="bg-gradient-to-br from-orange-400 to-amber-400 text-white">
-              {mockUser.displayName.slice(0, 2).toUpperCase()}
+              {user.display_name.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           <div>
-            <h4 className="font-semibold text-gray-900">{mockUser.displayName}</h4>
-            <p className="text-sm text-gray-600">@{mockUser.username}</p>
+            <h4 className="font-semibold text-gray-900">{user.display_name}</h4>
+            <p className="text-sm text-gray-600">@{user.username}</p>
           </div>
         </div>
       </CardHeader>
