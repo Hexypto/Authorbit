@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import './App.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Sidebar from './components/Sidebar';
 import PostCard from './components/PostCard';
 import CreatePost from './components/CreatePost';
+import LoginModal from './components/LoginModal';
 import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card';
 import { Button } from './components/ui/button';
 import { Input } from './components/ui/input';
 import { Badge } from './components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from './components/ui/avatar';
-import { Textarea } from './components/ui/textarea';
 import { 
   Bell, 
   Search, 
@@ -17,30 +18,145 @@ import {
   Users, 
   Flame,
   Bitcoin,
-  Send,
   Copy,
-  ExternalLink 
+  LogIn
 } from 'lucide-react';
-import { mockPosts, mockUser, mockNotifications, mockTrendingTopics } from './data/mockData';
 import { useToast } from './hooks/use-toast';
 import { Toaster } from './components/ui/sonner';
+import api from './services/api';
 
-const Home = () => {
+const AuthenticatedApp = () => {
+  const { user, logout, refreshUser } = useAuth();
   const [activeTab, setActiveTab] = useState('home');
-  const [posts, setPosts] = useState(mockPosts);
+  const [posts, setPosts] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [trendingTopics, setTrendingTopics] = useState([]);
+  const [leaderboard, setLeaderboard] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [burnAmount, setBurnAmount] = useState('');
+  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleCreatePost = (newPost) => {
-    setPosts([newPost, ...posts]);
-    toast({
-      title: "Post created!",
-      description: "Your post has been published to the network.",
-    });
+  // Fetch data on component mount and when user changes
+  useEffect(() => {
+    if (user) {
+      fetchPosts();
+      fetchTrendingTopics();
+      fetchLeaderboard();
+      if (activeTab === 'notifications') {
+        fetchNotifications();
+      }
+    }
+  }, [user, activeTab]);
+
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      const postsData = await api.posts.getPosts();
+      setPosts(postsData);
+    } catch (error) {
+      console.error('Failed to fetch posts:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load posts",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleBurnBitcoin = () => {
+  const fetchNotifications = async () => {
+    try {
+      const notifData = await api.notifications.getNotifications();
+      setNotifications(notifData);
+    } catch (error) {
+      console.error('Failed to fetch notifications:', error);
+    }
+  };
+
+  const fetchTrendingTopics = async () => {
+    try {
+      const trendingData = await api.trending.getTrendingTopics();
+      setTrendingTopics(trendingData);
+    } catch (error) {
+      console.error('Failed to fetch trending topics:', error);
+    }
+  };
+
+  const fetchLeaderboard = async () => {
+    try {
+      const leaderboardData = await api.users.getLeaderboard();
+      setLeaderboard(leaderboardData);
+    } catch (error) {
+      console.error('Failed to fetch leaderboard:', error);
+    }
+  };
+
+  const handleCreatePost = async (content, images = []) => {
+    try {
+      const newPost = await api.posts.createPost({ content, images });
+      setPosts([newPost, ...posts]);
+      toast({
+        title: "Post created!",
+        description: "Your post has been published to the network.",
+      });
+    } catch (error) {
+      console.error('Failed to create post:', error);
+      toast({
+        title: "Error",
+        description: "Failed to create post",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleLikePost = async (postId) => {
+    try {
+      const result = await api.posts.likePost(postId);
+      // Update local state
+      setPosts(posts.map(post => 
+        post.id === postId 
+          ? { ...post, likes_count: result.likes_count }
+          : post
+      ));
+    } catch (error) {
+      console.error('Failed to like post:', error);
+    }
+  };
+
+  const handleRepost = async (postId) => {
+    try {
+      const result = await api.posts.repost(postId);
+      setPosts(posts.map(post => 
+        post.id === postId 
+          ? { ...post, reposts_count: result.reposts_count }
+          : post
+      ));
+    } catch (error) {
+      console.error('Failed to repost:', error);
+    }
+  };
+
+  const handleZap = async (postId) => {
+    try {
+      const amount = 100; // Default zap amount
+      const result = await api.posts.zapPost(postId, amount);
+      setPosts(posts.map(post => 
+        post.id === postId 
+          ? { ...post, zap_amount: result.zap_amount }
+          : post
+      ));
+      toast({
+        title: "Zapped!",
+        description: `Sent ${amount} sats`,
+      });
+    } catch (error) {
+      console.error('Failed to zap post:', error);
+    }
+  };
+
+  const handleBurnBitcoin = async () => {
     if (!burnAmount || parseFloat(burnAmount) <= 0) {
       toast({
         title: "Invalid amount",
@@ -50,13 +166,25 @@ const Home = () => {
       return;
     }
 
-    // Mock burn transaction
-    toast({
-      title: "Bitcoin Burn Initiated!",
-      description: `Burning ${burnAmount} BTC to address: 1BitcoinEaterAddressDontSendf59kuE`,
-    });
-    
-    setBurnAmount('');
+    try {
+      await api.users.recordBurn(parseFloat(burnAmount));
+      await refreshUser();
+      await fetchLeaderboard();
+      
+      toast({
+        title: "Bitcoin Burn Recorded!",
+        description: `Burned ${burnAmount} BTC. Your profile has been updated.`,
+      });
+      
+      setBurnAmount('');
+    } catch (error) {
+      console.error('Failed to record burn:', error);
+      toast({
+        title: "Error",
+        description: "Failed to record Bitcoin burn",
+        variant: "destructive"
+      });
+    }
   };
 
   const burnAddress = "1BitcoinEaterAddressDontSendf59kuE";
@@ -75,16 +203,23 @@ const Home = () => {
         return (
           <div className="space-y-6">
             <CreatePost onPost={handleCreatePost} />
-            {posts.map((post) => (
-              <PostCard
-                key={post.id}
-                post={post}
-                onLike={(id) => console.log('Liked post:', id)}
-                onRepost={(id) => console.log('Reposted:', id)}
-                onReply={(id) => console.log('Reply to:', id)}
-                onZap={(id) => console.log('Zapped:', id)}
-              />
-            ))}
+            {loading ? (
+              <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mx-auto"></div>
+                <p className="mt-2 text-gray-600">Loading posts...</p>
+              </div>
+            ) : (
+              posts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  onLike={handleLikePost}
+                  onRepost={handleRepost}
+                  onReply={(id) => console.log('Reply to:', id)}
+                  onZap={handleZap}
+                />
+              ))
+            )}
           </div>
         );
 
@@ -128,7 +263,7 @@ const Home = () => {
               post.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
               post.author.displayName.toLowerCase().includes(searchQuery.toLowerCase())
             ).map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard key={post.id} post={post} onLike={handleLikePost} onRepost={handleRepost} onZap={handleZap} />
             ))}
           </div>
         );
@@ -144,25 +279,29 @@ const Home = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {mockNotifications.map((notif) => (
-                  <div key={notif.id} className={`p-4 border-b border-gray-100 last:border-b-0 ${!notif.read ? 'bg-orange-50' : ''}`}>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="w-10 h-10">
-                        <AvatarImage src={notif.user.avatar} />
-                        <AvatarFallback>{notif.user.displayName.slice(0, 2)}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1">
-                        <p className="text-sm">
-                          <span className="font-semibold">{notif.user.displayName}</span>
-                          {notif.type === 'like' && ' liked your post'}
-                          {notif.type === 'repost' && ' reposted your post'}
-                          {notif.type === 'zap' && ` zapped you ${notif.amount} sats`}
-                        </p>
-                        <p className="text-xs text-gray-500">{notif.timestamp.toLocaleString()}</p>
+                {notifications.length === 0 ? (
+                  <p className="text-center text-gray-500 py-4">No notifications yet</p>
+                ) : (
+                  notifications.map((notif) => (
+                    <div key={notif.id} className={`p-4 border-b border-gray-100 last:border-b-0 ${!notif.read ? 'bg-orange-50' : ''}`}>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="w-10 h-10">
+                          <AvatarImage src={notif.user.avatar} />
+                          <AvatarFallback>{notif.user.displayName.slice(0, 2)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <p className="text-sm">
+                            <span className="font-semibold">{notif.user.displayName}</span>
+                            {notif.type === 'like' && ' liked your post'}
+                            {notif.type === 'repost' && ' reposted your post'}
+                            {notif.type === 'zap' && ` zapped you ${notif.amount} sats`}
+                          </p>
+                          <p className="text-xs text-gray-500">{new Date(notif.timestamp).toLocaleString()}</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </CardContent>
             </Card>
           </div>
@@ -223,7 +362,7 @@ const Home = () => {
                     className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
                   >
                     <Flame className="w-4 h-4 mr-2" />
-                    Initiate Bitcoin Burn
+                    Record Bitcoin Burn
                   </Button>
                 </div>
 
@@ -231,7 +370,7 @@ const Home = () => {
                   <h4 className="font-semibold text-amber-800 mb-2">How it works:</h4>
                   <ol className="text-sm text-amber-700 space-y-1 list-decimal list-inside">
                     <li>Send Bitcoin to the burn address above</li>
-                    <li>The transaction is verified on the Bitcoin blockchain</li>
+                    <li>Record the burn amount here (with optional tx hash)</li>
                     <li>Your profile receives a permanent "BTC Burned" badge</li>
                     <li>The burned amount is displayed publicly on your profile</li>
                     <li>You contribute to Bitcoin's deflationary nature</li>
@@ -250,26 +389,22 @@ const Home = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {posts
-                    .filter(post => post.author.btcBurned > 0)
-                    .sort((a, b) => b.author.btcBurned - a.author.btcBurned)
-                    .slice(0, 5)
-                    .map((post, index) => (
-                      <div key={post.author.id} className="flex items-center gap-3 p-3 bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg">
-                        <div className="text-2xl font-bold text-orange-600">#{index + 1}</div>
-                        <Avatar className="w-12 h-12">
-                          <AvatarImage src={post.author.avatar} />
-                          <AvatarFallback>{post.author.displayName.slice(0, 2)}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <div className="font-semibold">{post.author.displayName}</div>
-                          <div className="text-sm text-gray-600">@{post.author.username}</div>
-                        </div>
-                        <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white">
-                          {post.author.btcBurned} ₿ burned
-                        </Badge>
+                  {leaderboard.map((user, index) => (
+                    <div key={user.id} className="flex items-center gap-3 p-3 bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg">
+                      <div className="text-2xl font-bold text-orange-600">#{index + 1}</div>
+                      <Avatar className="w-12 h-12">
+                        <AvatarImage src={user.avatar} />
+                        <AvatarFallback>{user.displayName.slice(0, 2)}</AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <div className="font-semibold">{user.displayName}</div>
+                        <div className="text-sm text-gray-600">@{user.username}</div>
                       </div>
-                    ))}
+                      <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white">
+                        {user.btcBurned} ₿ burned
+                      </Badge>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -289,7 +424,13 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
       <div className="flex">
-        <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
+        <Sidebar 
+          activeTab={activeTab} 
+          onTabChange={setActiveTab} 
+          user={user}
+          trendingTopics={trendingTopics}
+          onLogout={logout}
+        />
         <main className="flex-1 p-6 max-w-2xl">
           {renderContent()}
         </main>
@@ -299,13 +440,58 @@ const Home = () => {
   );
 };
 
+const UnauthenticatedApp = () => {
+  const [showLogin, setShowLogin] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 flex items-center justify-center">
+      <div className="text-center">
+        <h1 className="text-6xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent mb-4">
+          Authorbit
+        </h1>
+        <p className="text-xl text-gray-600 mb-8">
+          Decentralized Social Network with Bitcoin Burning
+        </p>
+        <Button 
+          onClick={() => setShowLogin(true)}
+          className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white px-8 py-3 text-lg"
+        >
+          <LogIn className="w-5 h-5 mr-2" />
+          Get Started
+        </Button>
+      </div>
+      
+      <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
+    </div>
+  );
+};
+
+const AppContent = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return user ? <AuthenticatedApp /> : <UnauthenticatedApp />;
+};
+
 function App() {
   return (
     <div className="App">
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<AppContent />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </div>
   );

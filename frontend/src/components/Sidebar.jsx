@@ -12,11 +12,10 @@ import {
   TrendingUp, 
   Flame,
   Bitcoin,
-  Users
+  LogOut
 } from 'lucide-react';
-import { mockUser, mockTrendingTopics } from '../data/mockData';
 
-const Sidebar = ({ activeTab, onTabChange }) => {
+const Sidebar = ({ activeTab, onTabChange, user, trendingTopics = [], onLogout }) => {
   const menuItems = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'explore', label: 'Explore', icon: Search },
@@ -59,66 +58,79 @@ const Sidebar = ({ activeTab, onTabChange }) => {
       </nav>
 
       {/* User Profile Card */}
-      <Card className="mb-6 bg-white/80 backdrop-blur-sm border-orange-200">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-3">
-            <Avatar className="w-12 h-12 ring-2 ring-orange-200">
-              <AvatarImage src={mockUser.avatar} alt={mockUser.displayName} />
-              <AvatarFallback className="bg-gradient-to-br from-orange-400 to-amber-400 text-white">
-                {mockUser.displayName.slice(0, 2).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h4 className="font-semibold text-gray-900">{mockUser.displayName}</h4>
-              <p className="text-sm text-gray-600">@{mockUser.username}</p>
+      {user && (
+        <Card className="mb-6 bg-white/80 backdrop-blur-sm border-orange-200">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-3">
+              <Avatar className="w-12 h-12 ring-2 ring-orange-200">
+                <AvatarImage src={user.avatar} alt={user.display_name} />
+                <AvatarFallback className="bg-gradient-to-br from-orange-400 to-amber-400 text-white">
+                  {user.display_name.slice(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h4 className="font-semibold text-gray-900">{user.display_name}</h4>
+                <p className="text-sm text-gray-600">@{user.username}</p>
+              </div>
             </div>
-          </div>
-          {mockUser.btcBurned > 0 && (
-            <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs w-fit">
-              <Bitcoin className="w-3 h-3 mr-1" />
-              BTC Burned: {mockUser.btcBurned} ₿
-            </Badge>
-          )}
-        </CardHeader>
-        <CardContent className="pt-0">
-          <div className="flex justify-between text-sm text-gray-600">
-            <div className="text-center">
-              <div className="font-semibold text-gray-900">{mockUser.posts}</div>
-              <div>Posts</div>
+            {user.btc_burned > 0 && (
+              <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs w-fit">
+                <Bitcoin className="w-3 h-3 mr-1" />
+                BTC Burned: {user.btc_burned} ₿
+              </Badge>
+            )}
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="flex justify-between text-sm text-gray-600 mb-4">
+              <div className="text-center">
+                <div className="font-semibold text-gray-900">{user.posts_count}</div>
+                <div>Posts</div>
+              </div>
+              <div className="text-center">
+                <div className="font-semibold text-gray-900">{user.followers_count}</div>
+                <div>Followers</div>
+              </div>
+              <div className="text-center">
+                <div className="font-semibold text-gray-900">{user.following_count}</div>
+                <div>Following</div>
+              </div>
             </div>
-            <div className="text-center">
-              <div className="font-semibold text-gray-900">{mockUser.followers}</div>
-              <div>Followers</div>
-            </div>
-            <div className="text-center">
-              <div className="font-semibold text-gray-900">{mockUser.following}</div>
-              <div>Following</div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={onLogout}
+              className="w-full text-gray-600 hover:text-red-600 hover:border-red-300"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Trending Topics */}
-      <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-orange-700">
-            <TrendingUp className="w-5 h-5" />
-            Trending
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {mockTrendingTopics.map((topic, index) => (
-              <div key={index} className="flex justify-between items-center hover:bg-orange-50 p-2 rounded-md cursor-pointer transition-colors">
-                <div>
-                  <div className="font-medium text-orange-600">{topic.tag}</div>
-                  <div className="text-xs text-gray-500">{topic.posts} posts</div>
+      {trendingTopics.length > 0 && (
+        <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-orange-700">
+              <TrendingUp className="w-5 h-5" />
+              Trending
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {trendingTopics.slice(0, 5).map((topic, index) => (
+                <div key={index} className="flex justify-between items-center hover:bg-orange-50 p-2 rounded-md cursor-pointer transition-colors">
+                  <div>
+                    <div className="font-medium text-orange-600">{topic.tag}</div>
+                    <div className="text-xs text-gray-500">{topic.posts} posts</div>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };
